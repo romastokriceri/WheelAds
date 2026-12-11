@@ -20,6 +20,13 @@
   .logo-text { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:2px; color:var(--accent); }
   .logo-sub  { font-size:11px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; }
 
+  /* Перемикач мови (прапорці) */
+  .lang-bar { display:flex; gap:6px; }
+  .lang-btn { width:30px; height:20px; padding:0; border:1px solid var(--border); border-radius:4px; overflow:hidden; background:none; cursor:pointer; opacity:.4; transition:opacity .2s, border-color .2s; -webkit-tap-highlight-color:transparent; }
+  .lang-btn[aria-pressed="true"] { opacity:1; border-color:var(--accent); }
+  .lang-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .lang-btn svg { display:block; width:100%; height:100%; }
+
   .card { width:100%; max-width:480px; padding:20px 24px 100px; display:flex; flex-direction:column; animation:fadeUp .4s ease both; }
   @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
 
@@ -185,18 +192,23 @@
 <header>
   <div>
     <div class="logo-text">Car Wheel</div>
-    <div class="logo-sub">Склад · Шини та диски</div>
+    <div class="logo-sub" data-i18n="logoSub">Склад · Шини та диски</div>
   </div>
+  <nav class="lang-bar" aria-label="Language">
+    <button class="lang-btn" type="button" data-lang="uk" aria-label="Українська" aria-pressed="true"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="1" fill="#005BBB"/><rect y="1" width="3" height="1" fill="#FFD500"/></svg></button>
+    <button class="lang-btn" type="button" data-lang="ru" aria-label="Русский" aria-pressed="false"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="0.67" fill="#fff"/><rect y="0.67" width="3" height="0.67" fill="#0039A6"/><rect y="1.34" width="3" height="0.66" fill="#D52B1E"/></svg></button>
+    <button class="lang-btn" type="button" data-lang="de" aria-label="Deutsch" aria-pressed="false"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="0.67" fill="#000"/><rect y="0.67" width="3" height="0.67" fill="#DD0000"/><rect y="1.34" width="3" height="0.66" fill="#FFCE00"/></svg></button>
+  </nav>
 </header>
 
 <div class="state active" id="state-loading">
   <div class="spinner"></div>
-  <p>Завантаження...</p>
+  <p data-i18n="loading">Завантаження...</p>
 </div>
 
 <div class="state" id="state-error">
   <div class="state-icon">❌</div>
-  <h2>Товар не знайдено</h2>
+  <h2 data-i18n="notFound">Товар не знайдено</h2>
   <p id="error-msg">Перевір номер або зверніться до продавця.</p>
 </div>
 
@@ -210,7 +222,7 @@
         <line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/>
         <line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/>
       </svg>
-      Фото відсутнє
+      <span data-i18n="photoMissing">Фото відсутнє</span>
     </div>
   </div>
 
@@ -225,7 +237,7 @@
 
   <div class="price-block">
     <div>
-      <div class="price-label">Ціна</div>
+      <div class="price-label" data-i18n="price">Ціна</div>
       <div class="price-value" id="price">—</div>
     </div>
     <div><div class="set-count" id="set-count"></div></div>
@@ -233,26 +245,26 @@
 
   <!-- Шина -->
   <div id="tire-section" style="display:none">
-    <div class="section-header">🛞 Шина</div>
+    <div class="section-header" data-i18n="tyreSection">🛞 Шина</div>
     <div class="specs">
       <div class="spec"><div class="spec-label">DOT</div><div class="spec-value" id="dot">—</div></div>
-      <div class="spec"><div class="spec-label">Сезон</div><div class="spec-value" id="saison">—</div></div>
-      <div class="spec"><div class="spec-label">Профіль</div><div class="spec-value" id="profil">—</div></div>
+      <div class="spec"><div class="spec-label" data-i18n="specSeason">Сезон</div><div class="spec-value" id="saison">—</div></div>
+      <div class="spec"><div class="spec-label" data-i18n="specProfile">Профіль</div><div class="spec-value" id="profil">—</div></div>
       <div class="spec"><div class="spec-label">LI / SI</div><div class="spec-value" id="li-si">—</div></div>
     </div>
   </div>
 
   <!-- Диски -->
   <div class="felgen-block" id="felgen-section" style="display:none">
-    <div class="section-header">⚙️ Диски</div>
+    <div class="section-header" data-i18n="rimSection">⚙️ Диски</div>
     <div class="felgen-specs">
-      <div class="spec"><div class="spec-label">Марка / KBA</div><div class="spec-value" id="f-marke">—</div></div>
-      <div class="spec"><div class="spec-label">Розмір</div><div class="spec-value" id="f-grosse">—</div></div>
+      <div class="spec"><div class="spec-label" data-i18n="specRimBrand">Марка / KBA</div><div class="spec-value" id="f-marke">—</div></div>
+      <div class="spec"><div class="spec-label" data-i18n="specSize">Розмір</div><div class="spec-value" id="f-grosse">—</div></div>
       <div class="spec"><div class="spec-label">PCD</div><div class="spec-value" id="f-pcd">—</div></div>
       <div class="spec"><div class="spec-label">ET</div><div class="spec-value" id="f-et">—</div></div>
       <div class="spec"><div class="spec-label">Zoll</div><div class="spec-value" id="f-zoll">—</div></div>
       <div class="spec"><div class="spec-label">DIA</div><div class="spec-value" id="f-dia">—</div></div>
-      <div class="spec"><div class="spec-label">Отвори</div><div class="spec-value" id="f-loecher">—</div></div>
+      <div class="spec"><div class="spec-label" data-i18n="specHoles">Отвори</div><div class="spec-value" id="f-loecher">—</div></div>
     </div>
   </div>
 
@@ -260,7 +272,7 @@
 
   <!-- ── Сумісні авто ── -->
   <div id="cars-section" style="display:none">
-    <div class="section-header" style="margin-top:8px">🚗 Сумісні авто</div>
+    <div class="section-header" style="margin-top:8px" data-i18n="compatCars">🚗 Сумісні авто</div>
     <div id="cars-loading" style="display:none;text-align:center;padding:16px">
       <div class="spinner" style="margin:0 auto"></div>
     </div>
@@ -272,54 +284,241 @@
     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
       <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248-1.97 9.289c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.19 14.53l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.626.956z"/>
     </svg>
-    керування
+    <span data-i18n="adminLink">керування</span>
   </a>
 
 </div>
 
 <!-- ── Панель редагування ── -->
 <div class="edit-panel" id="edit-panel">
-  <div class="edit-panel-title">✏️ Редагування</div>
+  <div class="edit-panel-title" data-i18n="editTitle">✏️ Редагування</div>
   <div class="edit-row">
     <div class="edit-field">
-      <label>Статус</label>
+      <label data-i18n="editStatus">Статус</label>
       <select id="edit-status">
-        <option value="Доступно">Доступно</option>
-        <option value="Зарезервовано">Зарезервовано</option>
-        <option value="Продано">Продано</option>
+        <option value="Доступно" data-i18n="statusAvail">Доступно</option>
+        <option value="Зарезервовано" data-i18n="statusReserved">Зарезервовано</option>
+        <option value="Продано" data-i18n="statusSold">Продано</option>
       </select>
     </div>
     <div class="edit-field">
-      <label>Ціна (€)</label>
+      <label data-i18n="editPrice">Ціна (€)</label>
       <input type="text" id="edit-preis" placeholder="140,00€">
     </div>
   </div>
   <div class="edit-field">
-    <label>Коментар</label>
-    <textarea id="edit-comment" placeholder="Коментар..."></textarea>
+    <label data-i18n="editComment">Коментар</label>
+    <textarea id="edit-comment" data-i18n-placeholder="commentPlaceholder" placeholder="Коментар..."></textarea>
   </div>
   <div class="edit-actions">
-    <button class="btn btn-danger" id="btn-sold">🔴 Продано</button>
-    <button class="btn btn-accent" id="btn-save">Зберегти</button>
+    <button class="btn btn-danger" id="btn-sold" data-i18n="btnSold">🔴 Продано</button>
+    <button class="btn btn-accent" id="btn-save" data-i18n="btnSave">Зберегти</button>
   </div>
 </div>
 
 <!-- Saving overlay -->
 <div class="saving-overlay" id="saving-overlay">
   <div class="spinner"></div>
-  <p>Збереження...</p>
+  <p data-i18n="saving">Збереження...</p>
 </div>
 
 <script>
+// ── Мови: uk / ru / de ───────────────────────────────────────────────────────
+const I18N = {
+  uk: {
+    title: "Car Wheel — Склад",
+    logoSub: "Склад · Шини та диски",
+    loading: "Завантаження...",
+    notFound: "Товар не знайдено",
+    notFoundMsg: "Перевір номер або зверніться до продавця.",
+    noId: "ID не вказано.",
+    photoMissing: "Фото відсутнє",
+    prevPhoto: "Попереднє фото",
+    nextPhoto: "Наступне фото",
+    photoN: "Фото {n}",
+    price: "Ціна",
+    setCount: "{n} шт. у сеті",
+    tyreSection: "🛞 Шина",
+    rimSection: "⚙️ Диски",
+    compatCars: "🚗 Сумісні авто",
+    specSeason: "Сезон",
+    specProfile: "Профіль",
+    specRimBrand: "Марка / KBA",
+    specSize: "Розмір",
+    specHoles: "Отвори",
+    seasonSummer: "Літо",
+    seasonWinter: "Зима",
+    seasonAll: "Всесезонна",
+    typeTyres: "Шини",
+    typeRims: "Диски",
+    typeSet: "Комплект",
+    fallbackTyre: "Шина",
+    fallbackRim: "Диск",
+    statusAvail: "Доступно",
+    statusReserved: "Зарезервовано",
+    statusSold: "Продано",
+    compatNone: "Дані сумісності не знайдено.",
+    fitLabel: "Перевірка диска",
+    noPcdMatch: "Жодного збігу за PCD у базі.",
+    sizeFits: "Шини розміру {size} підходять для",
+    notFitHidden: "+ {n} авто не підходять (інший PCD)",
+    setErr: "Помилка сервера",
+    editTitle: "✏️ Редагування",
+    editStatus: "Статус",
+    editPrice: "Ціна (€)",
+    editComment: "Коментар",
+    commentPlaceholder: "Коментар...",
+    btnSold: "🔴 Продано",
+    btnSave: "Зберегти",
+    saving: "Збереження...",
+    confirmSold: "Позначити як Продано?",
+    saved: "✅ Збережено",
+    saveErr: "❌ Помилка збереження",
+    netErr: "❌ Помилка мережі",
+    adminLink: "керування",
+  },
+  ru: {
+    title: "Car Wheel — Склад",
+    logoSub: "Склад · Шины и диски",
+    loading: "Загрузка...",
+    notFound: "Товар не найден",
+    notFoundMsg: "Проверьте номер или обратитесь к продавцу.",
+    noId: "ID не указан.",
+    photoMissing: "Фото отсутствует",
+    prevPhoto: "Предыдущее фото",
+    nextPhoto: "Следующее фото",
+    photoN: "Фото {n}",
+    price: "Цена",
+    setCount: "{n} шт. в комплекте",
+    tyreSection: "🛞 Шина",
+    rimSection: "⚙️ Диски",
+    compatCars: "🚗 Совместимые авто",
+    specSeason: "Сезон",
+    specProfile: "Профиль",
+    specRimBrand: "Марка / KBA",
+    specSize: "Размер",
+    specHoles: "Отверстия",
+    seasonSummer: "Летняя",
+    seasonWinter: "Зимняя",
+    seasonAll: "Всесезонная",
+    typeTyres: "Шины",
+    typeRims: "Диски",
+    typeSet: "Комплект",
+    fallbackTyre: "Шина",
+    fallbackRim: "Диск",
+    statusAvail: "Доступно",
+    statusReserved: "Зарезервировано",
+    statusSold: "Продано",
+    compatNone: "Данные о совместимости не найдены.",
+    fitLabel: "Проверка диска",
+    noPcdMatch: "Совпадений по PCD в базе нет.",
+    sizeFits: "Шины размера {size} подходят для",
+    notFitHidden: "+ {n} авто не подходят (другой PCD)",
+    setErr: "Ошибка сервера",
+    editTitle: "✏️ Редактирование",
+    editStatus: "Статус",
+    editPrice: "Цена (€)",
+    editComment: "Комментарий",
+    commentPlaceholder: "Комментарий...",
+    btnSold: "🔴 Продано",
+    btnSave: "Сохранить",
+    saving: "Сохранение...",
+    confirmSold: "Отметить как проданное?",
+    saved: "✅ Сохранено",
+    saveErr: "❌ Ошибка сохранения",
+    netErr: "❌ Ошибка сети",
+    adminLink: "управление",
+  },
+  de: {
+    title: "Car Wheel — Lager",
+    logoSub: "Lager · Reifen und Felgen",
+    loading: "Wird geladen...",
+    notFound: "Artikel nicht gefunden",
+    notFoundMsg: "Bitte prüfen Sie die Nummer oder wenden Sie sich an den Verkäufer.",
+    noId: "Keine ID angegeben.",
+    photoMissing: "Kein Foto vorhanden",
+    prevPhoto: "Vorheriges Foto",
+    nextPhoto: "Nächstes Foto",
+    photoN: "Foto {n}",
+    price: "Preis",
+    setCount: "{n} Stk. im Set",
+    tyreSection: "🛞 Reifen",
+    rimSection: "⚙️ Felgen",
+    compatCars: "🚗 Passende Fahrzeuge",
+    specSeason: "Saison",
+    specProfile: "Profil",
+    specRimBrand: "Marke / KBA",
+    specSize: "Größe",
+    specHoles: "Lochzahl",
+    seasonSummer: "Sommer",
+    seasonWinter: "Winter",
+    seasonAll: "Ganzjahres",
+    typeTyres: "Reifen",
+    typeRims: "Felgen",
+    typeSet: "Komplettrad",
+    fallbackTyre: "Reifen",
+    fallbackRim: "Felge",
+    statusAvail: "Verfügbar",
+    statusReserved: "Reserviert",
+    statusSold: "Verkauft",
+    compatNone: "Keine Kompatibilitätsdaten gefunden.",
+    fitLabel: "Felgenprüfung",
+    noPcdMatch: "Keine Übereinstimmung für PCD in der Datenbank.",
+    sizeFits: "Reifen in Größe {size} passen auf",
+    notFitHidden: "+ {n} Fahrzeuge passen nicht (anderer PCD)",
+    setErr: "Serverfehler",
+    editTitle: "✏️ Bearbeiten",
+    editStatus: "Status",
+    editPrice: "Preis (€)",
+    editComment: "Kommentar",
+    commentPlaceholder: "Kommentar...",
+    btnSold: "🔴 Verkauft",
+    btnSave: "Speichern",
+    saving: "Wird gespeichert...",
+    confirmSold: "Als verkauft markieren?",
+    saved: "✅ Gespeichert",
+    saveErr: "❌ Speicherfehler",
+    netErr: "❌ Netzwerkfehler",
+    adminLink: "Verwaltung",
+  },
+};
+const LANGS = ["uk", "ru", "de"];
+let lang = "uk";
+try {
+  const saved = localStorage.getItem("wheel-lang");
+  if (LANGS.includes(saved)) lang = saved;
+} catch (_) {}
+
+function tr(key, vars) {
+  let s = (I18N[lang] && I18N[lang][key]) ?? I18N.uk[key] ?? key;
+  if (vars) for (const k in vars) s = s.replaceAll(`{${k}}`, vars[k]);
+  return s;
+}
+
 // ── Конфіг ───────────────────────────────────────────────────────────────────
 const BOT_USERNAME_FALLBACK = "YourCarWheelBot"; // ← замінити на реальний username бота
 const saisonIcon   = { sommer:"☀️", winter:"❄️", ganzjahres:"🌦" };
-const typeLabel    = { reifen:"Шини", felgen:"Диски", komplettraeder:"Комплект" };
+const saisonKey    = { sommer:"seasonSummer", winter:"seasonWinter", ganzjahres:"seasonAll" };
+const typeKey      = { reifen:"typeTyres", felgen:"typeRims", komplettraeder:"typeSet" };
+const STATUS_RULES = [
+  [/прода|sold|продан|verkauf/i, "statusSold"],
+  [/резерв|reserv/i,             "statusReserved"],
+  [/доступ|verf|avail/i,         "statusAvail"],
+];
+
+// Статус зберігаємо в таблиці українською (як раніше), а показуємо мовою інтерфейсу.
+function statusLabel(raw) {
+  const s = String(raw || "");
+  const rule = STATUS_RULES.find(([re]) => re.test(s));
+  return rule ? tr(rule[1]) : (s || tr("statusAvail"));
+}
 
 let currentData = null;
 let tgApp       = null;
 let BOT_USERNAME = BOT_USERNAME_FALLBACK;
 let MINI_APP     = ""; // short name Mini App з BotFather, якщо не Main App
+let errorKey     = "notFoundMsg";
+const carsCache  = new Map(); // відповіді /api/cars, щоб зміна мови не робила новий запит
 
 // ── Утиліти ──────────────────────────────────────────────────────────────────
 const $ = id => document.getElementById(id);
@@ -365,14 +564,20 @@ async function loadCompatibleCars(data) {
 
   try {
     const qs  = new URLSearchParams({ type, pcd, et, zoll, dia, grosse });
-    const res = await fetch(`/api/cars?${qs}`);
-    if (!res.ok) throw new Error("API error");
+    const url = `/api/cars?${qs}`;
+    let json = carsCache.get(url);
+    if (!json) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("API error");
+      json = await res.json();
+      carsCache.set(url, json);
+    }
 
-    const { fitment = [], bySize = [] } = await res.json();
+    const { fitment = [], bySize = [] } = json;
     const list = $("cars-list");
 
     if (!fitment.length && !bySize.length) {
-      list.innerHTML = `<p style="font-size:13px;color:var(--muted);padding-bottom:8px">Дані сумісності не знайдено.</p>`;
+      list.innerHTML = `<p style="font-size:13px;color:var(--muted);padding-bottom:8px">${tr("compatNone")}</p>`;
       return;
     }
 
@@ -380,7 +585,7 @@ async function loadCompatibleCars(data) {
     if (fitment.length) {
       const label = document.createElement("div");
       label.className = "cars-pcd-label";
-      label.innerHTML = `Перевірка диска <span>${pcd} ET${et} R${zoll}</span>`;
+      label.innerHTML = `${tr("fitLabel")} <span>${pcd} ET${et} R${zoll}</span>`;
       list.appendChild(label);
       renderFitment(list, fitment);
     }
@@ -394,7 +599,7 @@ async function loadCompatibleCars(data) {
       }
       const lbl = document.createElement("div");
       lbl.className = "cars-pcd-label";
-      lbl.innerHTML = `Шини розміру <span>${grosse}</span> підходять для`;
+      lbl.innerHTML = `${tr("sizeFits", { size: `<span>${grosse}</span>` })}`;
       list.appendChild(lbl);
 
       const wrap = document.createElement("div");
@@ -417,7 +622,7 @@ function renderFitment(container, results) {
   const visible = results.filter(r => r.status !== "❌");
   if (!visible.length) {
     container.insertAdjacentHTML("beforeend",
-      `<p style="font-size:13px;color:var(--muted);padding-bottom:8px">Жодного збігу за PCD у базі.</p>`);
+      `<p style="font-size:13px;color:var(--muted);padding-bottom:8px">${tr("noPcdMatch")}</p>`);
     return;
   }
 
@@ -445,7 +650,7 @@ function renderFitment(container, results) {
   const hidden = results.length - visible.length;
   if (hidden > 0) {
     container.insertAdjacentHTML("beforeend",
-      `<p style="font-size:11px;color:var(--muted);margin-top:6px">+ ${hidden} авто не підходять (інший PCD)</p>`);
+      `<p style="font-size:11px;color:var(--muted);margin-top:6px">${tr("notFitHidden", { n: hidden })}</p>`);
   }
 }
 
@@ -463,7 +668,7 @@ function renderPhotos(photos) {
     s.className = "slide";
     const img = document.createElement("img");
     img.src = src;
-    img.alt = `Фото ${i + 1}`;
+    img.alt = tr("photoN", { n: i + 1 });
     img.loading = i === 0 ? "eager" : "lazy";
     img.onload = () => img.classList.add("loaded");
     s.appendChild(img);
@@ -484,8 +689,8 @@ function renderPhotos(photos) {
       b.setAttribute("aria-label", label); b.innerHTML = chevron;
       return b;
     };
-    const prev = mk("prev", "Попереднє фото");
-    const next = mk("next", "Наступне фото");
+    const prev = mk("prev", tr("prevPhoto"));
+    const next = mk("next", tr("nextPhoto"));
     prev.hidden = true;
     prev.addEventListener("click", () => slides.scrollBy({ left: -slides.clientWidth, behavior: "smooth" }));
     next.addEventListener("click", () => slides.scrollBy({ left:  slides.clientWidth, behavior: "smooth" }));
@@ -520,7 +725,7 @@ async function load() {
   if (tgApp) tgApp.ready();
 
   const rawId = getRawId();
-  if (!rawId) { show("state-error"); $("error-msg").textContent = "ID не вказано."; return; }
+  if (!rawId) { show("state-error"); errorKey = "noId"; applyStatic(); return; }
 
   // ✅ PATCH: отримуємо username бота з /api/config
   try {
@@ -555,41 +760,46 @@ function render(data) {
   const status = tire?.status || felgen?.status || "Доступно";
   const sold   = /прода|sold/i.test(status);
   const badge  = $("badge");
-  badge.textContent = sold ? "Продано" : status;
-  if (sold) badge.classList.add("sold");
+  badge.textContent = statusLabel(status);
+  badge.classList.toggle("sold", sold);
 
   setText("tire-id", `#${String(id).padStart(4,"0")}`);
 
   const chip = $("type-chip");
   if (type !== "reifen") {
-    chip.textContent = typeLabel[type] || type;
+    chip.textContent = tr(typeKey[type]) || type;
     chip.className = `type-chip ${type}`;
     showEl("type-chip");
+  } else {
+    showEl("type-chip", false);
   }
 
   if (type === "felgen") {
-    setText("tire-name", [felgen?.marke, felgen?.modell].filter(Boolean).join(" — ") || "Диск");
+    setText("tire-name", [felgen?.marke, felgen?.modell].filter(Boolean).join(" — ") || tr("fallbackRim"));
     const sz = [felgen?.grosse, felgen?.pcd && `PCD ${felgen.pcd}`].filter(Boolean).join(" · ");
-    if (sz) { setText("tire-size", sz); showEl("tire-size"); }
+    if (sz) { setText("tire-size", sz); showEl("tire-size"); } else showEl("tire-size", false);
   } else {
-    setText("tire-name", [tire?.marke, tire?.modell].filter(Boolean).join(" ") || "Шина");
+    setText("tire-name", [tire?.marke, tire?.modell].filter(Boolean).join(" ") || tr("fallbackTyre"));
     let sz = tire?.grosse || "";
     const z = String(tire?.zoll || tire?.radius || tire?.felge || "").match(/\d{2}/)?.[0];
     if (sz && z && !/R\s*\d{2}/i.test(sz)) sz += ` R${z}`;
-    if (sz) { setText("tire-size", sz); showEl("tire-size"); }
+    if (sz) { setText("tire-size", sz); showEl("tire-size"); } else showEl("tire-size", false);
   }
 
   setText("price", tire?.preis || felgen?.preis || "—");
   const setVal = tire?.set || felgen?.set;
-  if (setVal) $("set-count").textContent = `${setVal} шт. у сеті`;
+  $("set-count").textContent = setVal ? tr("setCount", { n: setVal }) : "";
 
   if (tire && type !== "felgen") {
     showEl("tire-section");
     setText("dot", tire.dot ? tire.dot.slice(-4) : "—");
     const s = (tire.saison||"").toLowerCase();
-    setText("saison", (saisonIcon[s]||"") + " " + (tire.saison||"—"));
+    const seasonText = saisonKey[s] ? tr(saisonKey[s]) : (tire.saison || "—");
+    setText("saison", (saisonIcon[s]||"") + " " + seasonText);
     setText("profil", tire.profil_mm ? `${tire.profil_mm} мм` : "—");
     setText("li-si", [tire.belastung, tire.geschw].filter(Boolean).join(" / ") || "—");
+  } else {
+    showEl("tire-section", false);
   }
 
   if (felgen) {
@@ -610,6 +820,8 @@ function render(data) {
     if (pcdM)  setText("f-pcd",  pcdM[1]);
     if (etM)   setText("f-et",   `ET ${etM[1]}`);
     if (zollM) setText("f-zoll", `${zollM[1]}"`);
+  } else {
+    showEl("felgen-section", false);
   }
 
   // Коментар — тільки для адмінів, і тільки всередині Telegram WebApp.
@@ -630,6 +842,34 @@ function render(data) {
     showEditPanel(tire || felgen);
   } else if (!isTelegram()) {
     showTelegramButton(id);
+  }
+}
+
+// ── Статичні тексти + прапорці ───────────────────────────────────────────────
+function applyStatic() {
+  document.documentElement.lang = lang;
+  document.title = tr("title");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tr(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.placeholder = tr(el.dataset.i18nPlaceholder); });
+  document.querySelectorAll(".lang-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  $("error-msg").textContent = tr(errorKey);
+}
+
+function setLang(next) {
+  if (!LANGS.includes(next) || next === lang) return;
+  lang = next;
+  try { localStorage.setItem("wheel-lang", next); } catch (_) {}
+  applyStatic();
+  if (currentData) {
+    // Перерисовка не має стирати незбережені правки адміна
+    const editOpen = $("edit-panel").classList.contains("visible");
+    const keep = { status: $("edit-status").value, preis: $("edit-preis").value, comment: $("edit-comment").value };
+    render(currentData);
+    if (editOpen) {
+      $("edit-status").value  = keep.status;
+      $("edit-preis").value   = keep.preis;
+      $("edit-comment").value = keep.comment;
+    }
   }
 }
 
@@ -676,32 +916,34 @@ async function save(overrides = {}) {
     });
     if (res.ok) {
       const badge = $("badge");
-      badge.textContent = body.status;
-      badge.className   = "badge" + (/прода|sold/i.test(body.status) ? " sold" : "");
+      badge.textContent = statusLabel(body.status);
+      badge.classList.toggle("sold", /прода|sold/i.test(body.status));
       setText("price", body.preis || "—");
       if (body.comment) { $("comment").textContent=body.comment; $("comment").classList.add("visible"); }
-      if (tgApp) tgApp.showAlert("✅ Збережено");
+      if (tgApp) tgApp.showAlert(tr("saved"));
     } else {
-      if (tgApp) tgApp.showAlert("❌ Помилка збереження");
+      if (tgApp) tgApp.showAlert(tr("saveErr"));
     }
   } catch(e) {
     console.error(e);
-    if (tgApp) tgApp.showAlert("❌ Помилка мережі");
+    if (tgApp) tgApp.showAlert(tr("netErr"));
   } finally {
     $("saving-overlay").classList.remove("visible");
   }
 }
 
 // ── Events ────────────────────────────────────────────────────────────────────
+document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
 $("btn-save").addEventListener("click", () => save());
 $("btn-sold").addEventListener("click", () => {
   if (tgApp) {
-    tgApp.showConfirm("Позначити як Продано?", ok => { if (ok) save({ status: "Продано" }); });
+    tgApp.showConfirm(tr("confirmSold"), ok => { if (ok) save({ status: "Продано" }); });
   } else {
     save({ status: "Продано" });
   }
 });
 
+applyStatic();
 load();
 </script>
 </body>

@@ -24,9 +24,15 @@
   let generation = 0;
   let debounceTimer;
   let activeRequest;
+  let lastRadii = null;
+  let lastUpdatedAt = "";
+  let refreshKey = "";
 
   // ID, які вже були відмальовані — щоб не перезапускати анімацію появи.
   const shownIds = new Set();
+
+  // tr() і window.wheelLang задаються в index.html (перемикач мови).
+  const localeFor = () => (window.wheelLang === "de" ? "de-DE" : "ru-RU");
 
   const norm = (s) => String(s || "").toLocaleLowerCase("ru").replaceAll("ё", "е").trim();
   const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({
@@ -153,16 +159,16 @@
 
   function itemCard(item, index) {
     const kind = seasonKind(item.season);
-    const label = item.type === "felge" ? "Диски" : kind === "winter" ? "Зимние шины"
-      : kind === "summer" ? "Летние шины" : kind === "allseason" ? "Всесезонные шины" : "Шины";
+    const label = item.type === "felge" ? tr("labelRims") : kind === "winter" ? tr("labelWinter")
+      : kind === "summer" ? tr("labelSummer") : kind === "allseason" ? tr("labelAllSeason") : tr("labelTyres");
     const tagClass = kind === "winter" ? "winter" : kind === "summer" ? "summer" : "";
-    const title = [item.brand, item.model].filter(Boolean).join(" ") || (item.type === "felge" ? "Колесные диски" : "Шины");
-    const details = [item.season, item.dot ? `DOT ${item.dot}` : "", item.tread ? `Остаток ${item.tread} мм` : "",
-      item.quantity ? `${item.quantity} шт.` : "",
+    const title = [item.brand, item.model].filter(Boolean).join(" ") || (item.type === "felge" ? tr("nameRims") : tr("nameTyres"));
+    const details = [item.season, item.dot ? `DOT ${item.dot}` : "", item.tread ? tr("tread", { n: item.tread }) : "",
+      item.quantity ? tr("pcs", { n: item.quantity }) : "",
       item.type === "felge" && item.pcd ? `PCD ${item.pcd.replace(/x/i, "×")}` : "",
       item.type === "felge" && item.et ? `ET ${item.et}` : "",
       item.type === "felge" && item.dia ? `DIA ${item.dia.replace(".", ",")} mm` : "",
-      item.type === "felge" && item.holes ? `${item.holes} отв.` : ""].filter(Boolean);
+      item.type === "felge" && item.holes ? tr("holes", { n: item.holes }) : ""].filter(Boolean);
     const size = item.type === "felge" ? rimSize(item) : (item.size || "");
 
     const key = `${item.type}:${item.id}`;
@@ -171,21 +177,26 @@
     const style = isNew ? ` style="--i:${index % 12}"` : "";
     const cardClass = isNew ? "card" : "card is-seen";
 
-    return `<article class="${cardClass}"${style}><div class="top"><span class="tag ${tagClass}">${label}</span><span class="id">№ ${esc(item.id)}</span></div><h2 class="title">${esc(title)}</h2><div class="size">${esc(size)}</div><div class="details">${details.map((x) => `<span class="detail">${esc(x)}</span>`).join("")}</div><div class="bottom"><span class="price">${esc(item.price || "Цена по запросу")}</span><a class="open" href="/tire?id=${encodeURIComponent(item.id)}">Подробнее →</a></div></article>`;
+    return `<article class="${cardClass}"${style}><div class="top"><span class="tag ${tagClass}">${label}</span><span class="id">№ ${esc(item.id)}</span></div><h2 class="title">${esc(title)}</h2><div class="size">${esc(size)}</div><div class="details">${details.map((x) => `<span class="detail">${esc(x)}</span>`).join("")}</div><div class="bottom"><span class="price">${esc(item.price || tr("priceOnRequest"))}</span><a class="open" href="/tire?id=${encodeURIComponent(item.id)}">${tr("more")}</a></div></article>`;
+  }
+
+  function setRefresh(key) {
+    refreshKey = key || "";
+    refreshNode.textContent = refreshKey ? tr(refreshKey) : "";
   }
 
   function render() {
     const loaded = allLoadedItems();
     itemsNode.setAttribute("aria-busy", String(busy));
-    countNode.textContent = total > loaded.length ? `Показано ${loaded.length} из ${total}`
-      : `${total} ${total === 1 ? "товар" : "товаров"}`;
+    countNode.textContent = total > loaded.length ? tr("countShown", { a: loaded.length, b: total })
+      : total === 1 ? tr("countOne") : tr("countMany", { n: total });
 
     const hasItems = loaded.length > 0;
     itemsNode.classList.toggle("has-items", hasItems);
 
     if (!loaded.length && !busy) {
       itemsNode.classList.remove("has-items");
-      itemsNode.innerHTML = '<div class="empty">Ничего не найдено. Измените запрос или выберите другой сезон.</div>';
+      itemsNode.innerHTML = `<div class="empty">${tr("empty")}</div>`;
       return;
     }
 
@@ -196,22 +207,29 @@
     }
 
     itemsNode.innerHTML = loaded.map((item, index) => itemCard(item, index)).join("") +
-      (busy ? '<div class="loading" id="page-loading">Загружаем следующие товары…</div>' : "") +
+      (busy ? `<div class="loading" id="page-loading">${tr("loadingMore")}</div>` : "") +
       (nextOffset !== null ? (autoPaused
-        ? '<button class="filter" id="retry-next" style="grid-column:1/-1;margin:8px auto">Повторить загрузку</button>'
+        ? `<button class="filter" id="retry-next" style="grid-column:1/-1;margin:8px auto">${tr("retry")}</button>`
         : '<div id="load-sentinel" aria-hidden="true"></div>') : "");
     if (nextOffset !== null) observeSentinel();
   }
 
+  function updateUpdatedText() {
+    if (!lastUpdatedAt) return;
+    updatedNode.textContent = `${tr("updated")} ${new Date(lastUpdatedAt).toLocaleString(localeFor(), { dateStyle: "short", timeStyle: "short" })}`;
+  }
+
   function showUpdated(payload) {
     if (!payload.updatedAt) return;
-    updatedNode.textContent = `Обновлено ${new Date(payload.updatedAt).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" })}`;
+    lastUpdatedAt = payload.updatedAt;
+    updateUpdatedText();
   }
 
   // Кнопки R показуємо лише для діаметрів, які реально є в наявності.
   function renderRadii(list) {
+    lastRadii = list;
     const radii = list.map(Number).filter(Number.isFinite);
-    const buttons = ['<button class="filter" data-radius="all" aria-pressed="' + (radiusFilter === null) + '">Любой</button>']
+    const buttons = ['<button class="filter" data-radius="all" aria-pressed="' + (radiusFilter === null) + '">' + tr("radiusAny") + "</button>"]
       .concat(radii.map((r) => '<button class="filter" data-radius="' + r + '" aria-pressed="' + (radiusFilter === r) + '">R' + r + "</button>"));
     radiusNav.innerHTML = buttons.join("");
     // Обраного діаметра більше немає (наприклад, після зміни сезону) — скидаємо на «Любой».
@@ -227,7 +245,7 @@
     total = Number(payload.total) || 0;
     if (offset === 0 || nextOffset === offset || nextOffset === null) nextOffset = payload.nextOffset;
     showUpdated(payload);
-    refreshNode.textContent = "";
+    setRefresh("");
     render();
   }
 
@@ -272,15 +290,15 @@
     if (cached) applyPage(0, cached);
     else {
       itemsNode.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
-      countNode.textContent = "Загрузка товаров…";
+      countNode.textContent = tr("loading");
     }
     try {
       await fetchPage(0, priorities, token);
     } catch (error) {
       if (error.name === "AbortError") return;
       if (token !== generation) return;
-      refreshNode.textContent = cached ? "Нет связи — показан сохранённый список" : "Проверьте подключение";
-      if (!cached) itemsNode.innerHTML = '<div class="error">Не удалось загрузить товары. Попробуйте обновить страницу.</div>';
+      setRefresh(cached ? "staleNet" : "checkNet");
+      if (!cached) itemsNode.innerHTML = `<div class="error">${tr("loadFailed")}</div>`;
       console.error("Inventory load failed", error);
     } finally {
       if (token === generation) {
@@ -311,7 +329,7 @@
     } catch (error) {
       if (error.name === "AbortError") return;
       if (token === generation) autoPaused = true;
-      if (token === generation) refreshNode.textContent = cached ? "Показаны сохранённые товары" : "Не удалось загрузить продолжение — прокрутите ещё раз";
+      if (token === generation) setRefresh(cached ? "savedShown" : "nextFailed");
       console.error("Next inventory page failed", error);
     } finally {
       if (token === generation) { busy = false; render(); }
@@ -322,7 +340,7 @@
   function observeSentinel() {
     if (!("IntersectionObserver" in window)) {
       const sentinel = document.getElementById("load-sentinel");
-      if (sentinel) sentinel.outerHTML = '<button class="filter" id="load-more" style="grid-column:1/-1;margin:8px auto">Показать ещё</button>';
+      if (sentinel) sentinel.outerHTML = `<button class="filter" id="load-more" style="grid-column:1/-1;margin:8px auto">${tr("showMore")}</button>`;
       return;
     }
     if (!observer) observer = new IntersectionObserver((entries) => {
@@ -332,6 +350,14 @@
     const sentinel = document.getElementById("load-sentinel");
     if (sentinel) observer.observe(sentinel);
   }
+
+  // Викликається з index.html при зміні мови: перемальовує динамічні тексти.
+  window.wheelCatalogRefresh = () => {
+    if (lastRadii) renderRadii(lastRadii);
+    updateUpdatedText();
+    setRefresh(refreshKey);
+    render();
+  };
 
   document.querySelectorAll("[data-season]").forEach((button) => button.addEventListener("click", () => {
     seasonFilter = button.dataset.season;

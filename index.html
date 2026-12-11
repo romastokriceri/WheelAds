@@ -14,6 +14,7 @@
     .filter-label{display:block;color:#657181;font-size:12px;font-weight:700;margin:2px 2px 6px}.filters{display:flex;gap:8px;overflow:auto;padding:2px 1px 10px;scrollbar-width:thin}.filter{min-height:42px;border:1px solid #d9e0e7;border-radius:999px;padding:9px 16px;background:white;color:#374454;font:inherit;font-size:14px;font-weight:650;white-space:nowrap;cursor:pointer;touch-action:manipulation}.filter:focus-visible,.search:focus-visible{outline:3px solid #4386d2;outline-offset:2px}
     .filter[aria-pressed="true"]{background:#172b42;border-color:#172b42;color:white}.search{width:100%;border:1px solid #d9e0e7;border-radius:12px;padding:14px 15px;font-size:16px;outline:none;background:white}.search:focus{border-color:#4386d2;box-shadow:0 0 0 3px #4386d222}
     .summary{display:flex;justify-content:space-between;color:#657181;font-size:14px;margin:12px 2px 16px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:14px}.card{background:white;border:1px solid #e1e6eb;border-radius:16px;padding:18px;box-shadow:0 4px 16px #1c2b3a08;min-width:0;content-visibility:auto;contain-intrinsic-size:auto 230px;animation:cardIn .35s ease both}.card:nth-child(n+7){animation-delay:0s}.card:nth-child(-n+6){animation-delay:calc(var(--i,0) * 30ms)}.card.is-seen{animation:none}.top{display:flex;justify-content:space-between;gap:10px;align-items:center}.tag{font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:750;color:#526273;background:#edf1f5;border-radius:999px;padding:6px 9px}.tag.winter{color:#145998;background:#e7f2ff}.tag.summer{color:#946000;background:#fff2d4}.id{color:#8a95a1;font-size:12px}.title{font-size:18px;line-height:1.3;margin:14px 0 6px}.size{font-size:17px;font-weight:750;letter-spacing:-.02em;color:#172b42;min-height:24px}.details{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}.detail{background:#f3f5f7;color:#596677;border-radius:7px;padding:5px 8px;font-size:12px}.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}.price{font-size:19px;font-weight:750}.open{color:#145998;font-weight:700;text-decoration:none}.empty,.loading,.error{grid-column:1/-1;background:white;border-radius:14px;padding:28px;text-align:center;color:#657181}#load-sentinel{grid-column:1/-1;height:1px}.skeleton{height:230px;border-radius:16px;background:linear-gradient(100deg,#e8edf1 25%,#f4f6f8 40%,#e8edf1 60%);background-size:200% 100%;animation:shine 1.2s infinite;transition:opacity .25s ease}.grid.has-items .skeleton{display:none}@keyframes shine{to{background-position-x:-200%}}@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .lang-bar{display:flex;justify-content:flex-end;gap:8px;margin:0 0 18px}.lang-btn{width:34px;height:23px;padding:0;border:1px solid #d9e0e7;border-radius:5px;overflow:hidden;background:white;cursor:pointer;opacity:.5;transition:opacity .2s,box-shadow .2s;touch-action:manipulation}.lang-btn[aria-pressed="true"]{opacity:1;box-shadow:0 0 0 2px #172b42}.lang-btn:focus-visible{outline:3px solid #4386d2;outline-offset:2px}.lang-btn svg{display:block;width:100%;height:100%}
     @media(prefers-reduced-motion:reduce){.card{animation:none}.skeleton{animation:none}}
     @media(max-width:600px){.wrap{width:calc(100% - 22px);padding-top:24px}header{align-items:flex-start;flex-direction:column;gap:6px}.updated{white-space:normal}.grid{grid-template-columns:1fr 1fr;gap:9px}.card{padding:13px;border-radius:13px}.title{font-size:16px}.size{font-size:13px}.price{font-size:17px}.open{font-size:13px}.detail{font-size:11px;padding:5px 6px}}
     @media(max-width:380px){.grid{grid-template-columns:1fr}}
@@ -21,28 +22,149 @@
 </head>
 <body>
   <main class="wrap">
+    <nav class="lang-bar" aria-label="Language / Sprache">
+      <button class="lang-btn" type="button" data-lang="ru" aria-label="Русский" aria-pressed="true"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="0.67" fill="#fff"/><rect y="0.67" width="3" height="0.67" fill="#0039A6"/><rect y="1.34" width="3" height="0.66" fill="#D52B1E"/></svg></button>
+      <button class="lang-btn" type="button" data-lang="de" aria-label="Deutsch" aria-pressed="false"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="0.67" fill="#000"/><rect y="0.67" width="3" height="0.67" fill="#DD0000"/><rect y="1.34" width="3" height="0.66" fill="#FFCE00"/></svg></button>
+    </nav>
     <header>
-      <div><h1>Шины и диски</h1><p class="sub">Актуальные товары в наличии</p></div>
+      <div><h1 data-i18n="h1">Шины и диски</h1><p class="sub" data-i18n="sub">Актуальные товары в наличии</p></div>
       <div class="updated" id="updated"></div>
     </header>
-    <section class="toolbar" aria-label="Поиск и фильтры">
-      <nav class="filters" aria-label="Сезон">
-        <button class="filter" data-season="all" aria-pressed="true">Все товары</button>
-        <button class="filter" data-season="winter" aria-pressed="false">❄️ Зима</button>
-        <button class="filter" data-season="summer" aria-pressed="false">☀️ Лето</button>
+    <section class="toolbar" aria-label="Поиск и фильтры" data-i18n-aria="ariaSearch">
+      <nav class="filters" aria-label="Сезон" data-i18n-aria="ariaSeason">
+        <button class="filter" data-season="all" aria-pressed="true" data-i18n="seasonAll">Все товары</button>
+        <button class="filter" data-season="winter" aria-pressed="false" data-i18n="seasonWinter">❄️ Зима</button>
+        <button class="filter" data-season="summer" aria-pressed="false" data-i18n="seasonSummer">☀️ Лето</button>
       </nav>
-      <span class="filter-label" id="radius-label">Диаметр колеса</span>
+      <span class="filter-label" id="radius-label" data-i18n="radiusLabel">Диаметр колеса</span>
       <nav class="filters" aria-labelledby="radius-label" id="radius-filters">
-        <button class="filter" data-radius="all" aria-pressed="true">Любой</button>
+        <button class="filter" data-radius="all" aria-pressed="true" data-i18n="radiusAny">Любой</button>
       </nav>
-      <label class="filter-label" for="search">Или найдите по размеру, марке, модели или ID</label>
-      <input class="search" id="search" type="search" placeholder="Например: 205/55 R16 или 0123" autocomplete="off" enterkeyhint="search">
+      <label class="filter-label" for="search" data-i18n="searchLabel">Или найдите по размеру, марке, модели или ID</label>
+      <input class="search" id="search" type="search" placeholder="Например: 205/55 R16 или 0123" data-i18n-placeholder="searchPlaceholder" autocomplete="off" enterkeyhint="search">
     </section>
-    <div class="summary" role="status" aria-live="polite"><span id="count">Загрузка товаров…</span><span id="refresh"></span></div>
+    <div class="summary" role="status" aria-live="polite"><span id="count" data-i18n="loading">Загрузка товаров…</span><span id="refresh"></span></div>
     <section class="grid" id="items" aria-busy="true">
       <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
     </section>
   </main>
+  <script>
+    // ── Мова (ru / de) ───────────────────────────────────────────────────────
+    const WHEEL_I18N = {
+      ru: {
+        title: "Шины и диски в наличии",
+        description: "Шины и диски в наличии. Быстрый поиск по сезону и размеру.",
+        h1: "Шины и диски",
+        sub: "Актуальные товары в наличии",
+        updated: "Обновлено",
+        seasonAll: "Все товары",
+        seasonWinter: "❄️ Зима",
+        seasonSummer: "☀️ Лето",
+        radiusLabel: "Диаметр колеса",
+        radiusAny: "Любой",
+        searchLabel: "Или найдите по размеру, марке, модели или ID",
+        searchPlaceholder: "Например: 205/55 R16 или 0123",
+        loading: "Загрузка товаров…",
+        countShown: "Показано {a} из {b}",
+        countOne: "1 товар",
+        countMany: "{n} товаров",
+        empty: "Ничего не найдено. Измените запрос или выберите другой сезон.",
+        loadingMore: "Загружаем следующие товары…",
+        retry: "Повторить загрузку",
+        showMore: "Показать ещё",
+        staleNet: "Нет связи — показан сохранённый список",
+        checkNet: "Проверьте подключение",
+        loadFailed: "Не удалось загрузить товары. Попробуйте обновить страницу.",
+        nextFailed: "Не удалось загрузить продолжение — прокрутите ещё раз",
+        savedShown: "Показаны сохранённые товары",
+        priceOnRequest: "Цена по запросу",
+        nameRims: "Колесные диски",
+        nameTyres: "Шины",
+        labelRims: "Диски",
+        labelWinter: "Зимние шины",
+        labelSummer: "Летние шины",
+        labelAllSeason: "Всесезонные шины",
+        labelTyres: "Шины",
+        tread: "Остаток {n} мм",
+        pcs: "{n} шт.",
+        holes: "{n} отв.",
+        more: "Подробнее →",
+        ariaSearch: "Поиск и фильтры",
+        ariaSeason: "Сезон",
+      },
+      de: {
+        title: "Reifen und Felgen auf Lager",
+        description: "Reifen und Felgen auf Lager. Schnelle Suche nach Saison und Größe.",
+        h1: "Reifen und Felgen",
+        sub: "Aktuelle Artikel auf Lager",
+        updated: "Aktualisiert",
+        seasonAll: "Alle Artikel",
+        seasonWinter: "❄️ Winter",
+        seasonSummer: "☀️ Sommer",
+        radiusLabel: "Raddurchmesser",
+        radiusAny: "Beliebig",
+        searchLabel: "Oder suchen Sie nach Größe, Marke, Modell oder ID",
+        searchPlaceholder: "Zum Beispiel: 205/55 R16 oder 0123",
+        loading: "Artikel werden geladen…",
+        countShown: "Angezeigt {a} von {b}",
+        countOne: "1 Artikel",
+        countMany: "{n} Artikel",
+        empty: "Nichts gefunden. Ändern Sie die Suche oder wählen Sie eine andere Saison.",
+        loadingMore: "Weitere Artikel werden geladen…",
+        retry: "Erneut laden",
+        showMore: "Mehr anzeigen",
+        staleNet: "Keine Verbindung – gespeicherte Liste wird angezeigt",
+        checkNet: "Bitte prüfen Sie Ihre Verbindung",
+        loadFailed: "Artikel konnten nicht geladen werden. Bitte laden Sie die Seite neu.",
+        nextFailed: "Weitere Artikel konnten nicht geladen werden – bitte erneut scrollen",
+        savedShown: "Gespeicherte Artikel werden angezeigt",
+        priceOnRequest: "Preis auf Anfrage",
+        nameRims: "Felgen",
+        nameTyres: "Reifen",
+        labelRims: "Felgen",
+        labelWinter: "Winterreifen",
+        labelSummer: "Sommerreifen",
+        labelAllSeason: "Ganzjahresreifen",
+        labelTyres: "Reifen",
+        tread: "Profiltiefe {n} mm",
+        pcs: "{n} Stk.",
+        holes: "{n} Loch",
+        more: "Details →",
+        ariaSearch: "Suche und Filter",
+        ariaSeason: "Saison",
+      },
+    };
+    const WHEEL_LANGS = ["ru", "de"];
+    let wheelLang = "ru";
+    try {
+      const saved = localStorage.getItem("wheel-lang");
+      if (WHEEL_LANGS.includes(saved)) wheelLang = saved;
+    } catch (_) {}
+    window.wheelLang = wheelLang;
+
+    window.tr = function (key, vars) {
+      let s = (WHEEL_I18N[window.wheelLang] && WHEEL_I18N[window.wheelLang][key]) ?? WHEEL_I18N.ru[key] ?? key;
+      if (vars) for (const k in vars) s = s.replaceAll(`{${k}}`, vars[k]);
+      return s;
+    };
+
+    function setLang(lang) {
+      if (!WHEEL_LANGS.includes(lang)) return;
+      window.wheelLang = lang;
+      try { localStorage.setItem("wheel-lang", lang); } catch (_) {}
+      document.documentElement.lang = lang;
+      document.title = tr("title");
+      document.querySelector('meta[name="description"]').setAttribute("content", tr("description"));
+      document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = tr(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = tr(el.dataset.i18nPlaceholder); });
+      document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", tr(el.dataset.i18nAria)); });
+      document.querySelectorAll(".lang-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+      if (window.wheelCatalogRefresh) window.wheelCatalogRefresh();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+    setLang(wheelLang);
+  </script>
   <script src="/catalog.js" defer></script>
 </body>
 </html>
