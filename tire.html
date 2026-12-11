@@ -22,10 +22,9 @@
 
   /* Перемикач мови (прапорці) */
   .lang-bar { display:flex; gap:6px; }
-  .lang-btn { width:30px; height:20px; padding:0; border:1px solid var(--border); border-radius:4px; overflow:hidden; background:none; cursor:pointer; opacity:.4; transition:opacity .2s, border-color .2s; -webkit-tap-highlight-color:transparent; }
-  .lang-btn[aria-pressed="true"] { opacity:1; border-color:var(--accent); }
+  .lang-btn { min-width:36px; height:28px; padding:0 10px; border:1px solid var(--border); border-radius:999px; background:none; color:var(--muted); font-family:'DM Sans',sans-serif; font-size:12px; font-weight:500; letter-spacing:.5px; cursor:pointer; transition:color .2s, border-color .2s; -webkit-tap-highlight-color:transparent; }
+  .lang-btn[aria-pressed="true"] { color:var(--accent); border-color:var(--accent); }
   .lang-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  .lang-btn svg { display:block; width:100%; height:100%; }
 
   .card { width:100%; max-width:480px; padding:20px 24px 100px; display:flex; flex-direction:column; animation:fadeUp .4s ease both; }
   @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
@@ -195,9 +194,9 @@
     <div class="logo-sub" data-i18n="logoSub">Склад · Шини та диски</div>
   </div>
   <nav class="lang-bar" aria-label="Language">
-    <button class="lang-btn" type="button" data-lang="uk" aria-label="Українська" aria-pressed="true"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="1" fill="#005BBB"/><rect y="1" width="3" height="1" fill="#FFD500"/></svg></button>
-    <button class="lang-btn" type="button" data-lang="ru" aria-label="Русский" aria-pressed="false"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="0.67" fill="#fff"/><rect y="0.67" width="3" height="0.67" fill="#0039A6"/><rect y="1.34" width="3" height="0.66" fill="#D52B1E"/></svg></button>
-    <button class="lang-btn" type="button" data-lang="de" aria-label="Deutsch" aria-pressed="false"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="3" height="0.67" fill="#000"/><rect y="0.67" width="3" height="0.67" fill="#DD0000"/><rect y="1.34" width="3" height="0.66" fill="#FFCE00"/></svg></button>
+    <button class="lang-btn" type="button" data-lang="uk" aria-label="Українська" aria-pressed="true">Ua</button>
+    <button class="lang-btn" type="button" data-lang="ru" aria-label="Русский" aria-pressed="false">Ru</button>
+    <button class="lang-btn" type="button" data-lang="de" aria-label="Deutsch" aria-pressed="false">De</button>
   </nav>
 </header>
 
