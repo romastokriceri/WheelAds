@@ -51,6 +51,18 @@ function formatPrice(value) {
   return numeric > 0 ? `${numeric.toFixed(2).replace(".", ",")} €` : text(value);
 }
 
+function formatTireSize(sizeValue, rimValue) {
+  const raw = text(sizeValue).replace(/\s+/g, " ");
+  const rim = text(rimValue).match(/\d{2}/)?.[0] || "";
+  const m = raw.match(/^(\d{3})\s*\/\s*(\d{2})\s*(?:Z?R|-)?\s*(\d{2})?$/i);
+  if (m) {
+    const radius = m[3] || rim;
+    return `${m[1]}/${m[2]}${radius ? ` R${radius}` : ""}`;
+  }
+  if (/\bR\s*\d{2}\b/i.test(raw)) return raw.replace(/\s*R\s*(\d{2})\b/i, " R$1");
+  return raw && rim ? `${raw} R${rim}` : raw || (rim ? `R${rim}` : "");
+}
+
 function mapTire(row) {
   const id = text(row[2]);
   if (!id) return null;
@@ -59,7 +71,7 @@ function mapTire(row) {
   return {
     id: id.padStart(4, "0"), type: "reifen", status: text(row[1]),
     brand: text(row[3]), model: text(row[4]),
-    size: size && rim && !size.toLowerCase().includes(rim.toLowerCase()) ? `${size} ${rim}` : (size || rim),
+    size: formatTireSize(size, rim),
     season: text(row[8]), quantity: text(row[9]), tread: text(row[10]),
     price: formatPrice(row[16]), dot: text(row[7]),
   };
@@ -73,6 +85,7 @@ function mapRim(row) {
     brand: text(row[3]), model: text(row[4]), size: text(row[8]),
     season: "", quantity: text(row[5]), price: formatPrice(row[7]),
     pcd: text(row[9]), et: text(row[10]), zoll: text(row[11]), dia: text(row[12]),
+    holes: text(row[13]),
   };
 }
 

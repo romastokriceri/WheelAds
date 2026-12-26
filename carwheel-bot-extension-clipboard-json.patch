@@ -1,0 +1,56 @@
+diff --git a/ka_extension/content.js b/ka_extension/content.js
+index abf77a0..5b5a75f 100644
+--- a/ka_extension/content.js
++++ b/ka_extension/content.js
+@@ -130,12 +130,12 @@ function ensureBar() {
+   bar.innerHTML =
+     '<div style="margin-bottom:6px">CarWheel KA</div>' +
+     '<button id="carwheel-ka-fill" style="padding:6px 10px;border:0;border-radius:8px;cursor:pointer;margin-right:6px">Заповнити</button>' +
+-    '<button id="carwheel-ka-copy" style="padding:6px 10px;border:0;border-radius:8px;cursor:pointer">JSON</button>';
++    '<button id="carwheel-ka-json" title="Завантажити чернетку JSON з буфера обміну" style="padding:6px 10px;border:0;border-radius:8px;cursor:pointer">JSON</button>';
+   document.body.appendChild(bar);
+   document.getElementById("carwheel-ka-fill").addEventListener("click", async () => {
+     const { kaDraft } = await chrome.storage.local.get("kaDraft");
+     if (!kaDraft) {
+-      alert("Немає чернетки. Відкрий іконку розширення і завантаж ka_XXXX.json з Telegram.");
++      alert("Спочатку натисни JSON і завантаж чернетку з буфера обміну.");
+       return;
+     }
+     const r = await fillDraft(kaDraft);
+@@ -148,17 +148,27 @@ function ensureBar() {
+       "\n\nПеревір категорію і оплати буст сам."
+     );
+   });
+-  document.getElementById("carwheel-ka-copy").addEventListener("click", async () => {
+-    const { kaDraft } = await chrome.storage.local.get("kaDraft");
+-    if (!kaDraft) {
+-      alert("Немає чернетки.");
+-      return;
+-    }
++  document.getElementById("carwheel-ka-json").addEventListener("click", async (event) => {
++    const button = event.currentTarget;
+     try {
+-      await navigator.clipboard.writeText(JSON.stringify(kaDraft));
+-      alert("JSON у буфері");
++      const text = await navigator.clipboard.readText();
++      if (!text.trim()) throw new Error("Буфер обміну порожній.");
++
++      const draft = JSON.parse(text);
++      if (!draft || typeof draft !== "object" || Array.isArray(draft) ||
++          draft.source !== "carwheel-bot" || !String(draft.id || "").trim() ||
++          !String(draft.title || "").trim() || !String(draft.description || "").trim()) {
++        throw new Error("У буфері немає коректної чернетки CarWheel.");
++      }
++
++      await chrome.storage.local.set({ kaDraft: draft });
++      const originalLabel = button.textContent;
++      button.textContent = `JSON #${draft.id} ✓`;
++      window.setTimeout(() => { button.textContent = originalLabel; }, 2500);
+     } catch (e) {
+-      alert("Не вдалось скопіювати");
++      alert(e instanceof SyntaxError
++        ? "У буфері немає коректного JSON. Скопіюй JSON-чернетку з Telegram і спробуй ще раз."
++        : (e.message || "Не вдалось прочитати JSON з буфера."));
+     }
+   });
+ }
